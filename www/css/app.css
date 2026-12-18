@@ -483,3 +483,64 @@ code { font-family: var(--mono); font-size: 0.88em; }
 @media (min-width: 700px) {
   .grade { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
+
+/* ============ Transições e microinterações ============ */
+@keyframes avanca { from { opacity: 0; transform: translateX(28px); } }
+@keyframes volta { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes surge { from { opacity: 0; transform: translateY(14px); } }
+@keyframes item { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+@keyframes encher { from { width: 0; } }
+@keyframes brilho { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); } }
+@keyframes varredura { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+
+/* tela inteira: desliza conforme a direção da navegação (fill "backwards" não deixa transform residual) */
+.view.anim.avanca > * { animation: avanca 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.view.anim.volta > * { animation: volta 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.view.anim.surge > * { animation: surge 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.view.anim > .topo, .view.anim > .leitor { animation-name: surge !important; animation-duration: 0.3s !important; }
+
+/* elementos entram em cascata */
+.view.anim .stats > div,
+.view.anim .grade > .card,
+.view.anim .caps > li,
+.view.anim .chips > .chip,
+.view.anim .painel,
+.view.anim .secao,
+.view.anim .continuar, .view.anim .busca, .view.anim .livro-hero, .view.anim .descricao, .view.anim .btn.largo {
+  animation: item 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 45ms);
+}
+.view.anim .leitor .artigo { animation: surge 0.5s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+/* barras de progresso enchem ao aparecer */
+.barra i { animation: encher 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.anel { transition: background 0.4s; }
+
+/* detalhes vivos */
+.titulo-lib .grad, .logo { background-size: 200% 100%; animation: brilho 6s ease-in-out infinite; }
+.continuar-seta { animation: pulso 2.4s ease-in-out infinite; }
+.btn.primario { position: relative; overflow: hidden; }
+.btn.primario::after {
+  content: ''; position: absolute; inset: 0; width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: varredura 3.2s 1s ease-in-out infinite;
+}
+.capa { transition: transform 0.25s, box-shadow 0.25s; }
+.card:active .capa { transform: translateY(-2px) rotate(-0.6deg); box-shadow: 0 20px 40px -14px hsl(var(--h) 90% 50% / 0.8); }
+.cap, .nav-cap, .opcao, .chip, .tema-op, .seg button { transition: transform 0.12s, background 0.2s, border-color 0.2s, color 0.2s; }
+.nav-cap:active, .opcao:active, .chip:active, .tema-op:active, .seg button:active { transform: scale(0.96); }
+
+/* bottom sheet: opções entram em cascata */
+.sheet.aberto .opcao, .sheet.aberto .tema-op, .sheet.aberto .indice li { animation: item 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.sheet.aberto .opcao:nth-of-type(2), .sheet.aberto .tema-op:nth-child(2) { animation-delay: 50ms; }
+.sheet.aberto .opcao:nth-of-type(3), .sheet.aberto .tema-op:nth-child(3) { animation-delay: 100ms; }
+.sheet.aberto .tema-op:nth-child(4) { animation-delay: 150ms; }
+
+/* troca de tema do leitor suave */
+.leitor, .leitor-topo, .texto, .artigo-cab h1 { transition: background-color 0.35s, color 0.35s, border-color 0.35s; }
+.texto { transition: font-size 0.2s, line-height 0.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

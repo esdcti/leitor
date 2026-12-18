@@ -1,6 +1,8 @@
 # 📖 Leitor
 
-App Android (APK) para ler livros e capítulos que você pede pra uma IA gerar.
+**Um app de leitura assistida por IA.** Você pede a uma IA um livro sobre o tema que quiser e lê no celular, num leitor feito para estudar com conforto.
+
+App Android (APK) para ler livros e capítulos gerados por IA.
 O APK é compilado no **GitHub Actions** a cada push na `main`.
 
 > 👉 **Primeira vez? Leia o [Guia passo a passo](docs/GUIA.md)**: como pedir um livro à IA, subir no GitHub (sem programar) e ler no celular.
@@ -105,6 +107,22 @@ Regras para "conteudo":
 ````
 
 Para livros longos, peça em partes ("gere os capítulos 1 a 3", depois "4 a 6" com o mesmo `id`) e salve cada resposta num arquivo separado. O app junta tudo. Mais prompts (sumário primeiro, partes) no [Guia](docs/GUIA.md#-parte-1--pedir-o-livro-à-ia).
+
+## 🌍 Projeto aberto: faça o seu fork
+
+Este projeto é **aberto** ([licença MIT](LICENSE)). Se quiser, **faça um fork** e use da forma que for melhor para você: sua própria biblioteca de estudos, um app para a sua equipe ou turma, um ponto de partida para outro projeto…
+
+**Para ter a sua versão em 5 minutos:**
+
+1. Clique em **Fork** no topo desta página (precisa de uma conta no GitHub).
+2. No seu fork, abra a aba **Actions** e clique em **I understand my workflows, go ahead and enable them**.
+3. Ainda em **Actions**, rode **Build APK → Run workflow**. Em poucos minutos o APK aparece em **Releases** no seu fork.
+4. No app, vá em **Ajustes (⚙️) → Repositório** e troque para `seu-usuario/leitor`. Ou, para já vir configurado no APK, altere `CFG_PADRAO.repo` em [`www/js/app.js`](www/js/app.js).
+5. Coloque os seus livros em `conteudo/` e boa leitura!
+
+> 🔐 No seu fork, troque a chave de assinatura (veja [Assinatura do APK](#assinatura-do-apk)): a chave deste repositório é pública.
+
+Contribuições também são bem-vindas: veja o [ROADMAP](ROADMAP.md) com as próximas ideias e abra uma *Issue* ou um *Pull Request*.
 
 ## 🛠️ Desenvolvimento
 

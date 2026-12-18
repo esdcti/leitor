@@ -419,6 +419,7 @@
     if (ib) {
       ib.oninput = () => {
         filtro.busca = ib.value;
+        view.classList.remove('anim'); // sem cascata a cada tecla
         const pos = ib.selectionStart;
         viewBiblioteca();
         const n = $('#iBusca');
@@ -426,7 +427,7 @@
         n.setSelectionRange(pos, pos);
       };
     }
-    view.querySelectorAll('[data-tema]').forEach((c) => (c.onclick = () => { filtro.tema = c.dataset.tema; viewBiblioteca(); }));
+    view.querySelectorAll('[data-tema]').forEach((c) => (c.onclick = () => { filtro.tema = c.dataset.tema; viewBiblioteca(); animar('biblioteca'); }));
     const be = $('#bVazioImp');
     if (be) be.onclick = abrirImport;
     const bs = $('#bVazioSync');
@@ -842,7 +843,22 @@
   }
 
   // ---------- Roteamento ----------
-  function rota() {
+  // ---------- Transições ----------
+  const PROFUNDIDADE = { biblioteca: 0, ajustes: 1, livro: 1, ler: 2 };
+  let profAnterior = null;
+  const GRUPOS = ['.stats > div', '.grade > .card', '.caps > li', '.chips > .chip', '.painel', '.secao', '.continuar, .busca, .livro-hero, .descricao, .btn.largo'];
+  function animar(rotaNome, animarTela = true) {
+    const prof = PROFUNDIDADE[rotaNome] ?? 0;
+    const dir = profAnterior == null ? 'surge' : prof > profAnterior ? 'avanca' : prof < profAnterior ? 'volta' : 'surge';
+    profAnterior = prof;
+    if (!animarTela) return;
+    view.classList.remove('anim', 'avanca', 'volta', 'surge');
+    void view.offsetWidth; // reinicia as animações CSS
+    GRUPOS.forEach((sel) => view.querySelectorAll(sel).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 14))));
+    view.classList.add('anim', dir);
+  }
+
+  function rota(animarTela = true) {
     if (limpar) { limpar(); limpar = null; }
     $('#sheet').classList.remove('aberto');
     document.body.style.background = '';
@@ -850,13 +866,12 @@
     const [r, a, b] = partes;
     document.body.dataset.rota = r || 'biblioteca';
     if (r !== 'ler') window.scrollTo(0, 0);
-    if (r === 'livro') return viewLivro(a);
-    if (r === 'ler') return viewLeitor(a, Number(b) || 0);
-    if (r === 'ajustes') return viewAjustes();
-    return viewBiblioteca();
+    const nome = ['livro', 'ler', 'ajustes'].includes(r) ? r : 'biblioteca';
+    const render = r === 'livro' ? viewLivro(a) : r === 'ler' ? viewLeitor(a, Number(b) || 0) : r === 'ajustes' ? viewAjustes() : viewBiblioteca();
+    return Promise.resolve(render).then(() => animar(nome, animarTela));
   }
   function atualizarTela() {
-    if (document.body.dataset.rota !== 'ler') rota();
+    if (document.body.dataset.rota !== 'ler') rota(false);
   }
 
   document.addEventListener('click', (e) => {

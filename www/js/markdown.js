@@ -69,6 +69,8 @@ const MD = (() => {
     const html = items
       .map(([first, ...rest]) => {
         const sub = rest.length ? render(dedent(rest), false) : '';
+        const t = /^\[([ xX])\]\s+/.exec(first);
+        if (t) return `<li class="tarefa${t[1] !== ' ' ? ' feita' : ''}">${inline(first.slice(t[0].length))}${sub}</li>`;
         return `<li>${inline(first)}${sub}</li>`;
       })
       .join('');

@@ -155,26 +155,66 @@
     return JSON.parse(texto);
   }
 
+  /* Um livro pode vir dividido em vários arquivos (partes) com o mesmo "id".
+     Cada fonte (arquivo ou texto colado) é guardada separadamente em livro.partes
+     e os capítulos são unidos pelo "numero" (a parte mais recente vence em caso de repetição). */
+  const META = ['titulo', 'subtitulo', 'autor', 'tema', 'tags', 'descricao', 'cor', 'versao', 'atualizado_em'];
+  const menorNum = (pt) => Math.min(...pt.capitulos.map((c) => c.numero));
+
+  function compor(id, partes) {
+    const lista = Object.values(partes).sort((a, b) => a.recebido - b.recebido);
+    const caps = new Map();
+    lista.forEach((pt) => pt.capitulos.forEach((c) => caps.set(c.numero, c)));
+    const capitulos = [...caps.values()].sort((a, b) => a.numero - b.numero);
+    const base = [...lista].sort((a, b) => menorNum(a) - menorNum(b) || b.recebido - a.recebido)[0];
+    const recente = lista[lista.length - 1];
+    return {
+      ...base.meta,
+      id,
+      capitulos,
+      partes,
+      origem: recente.origem,
+      recebido: recente.recebido,
+      versao: Math.max(...lista.map((pt) => pt.meta.versao || 1)),
+      minutos: capitulos.reduce((a, c) => a + c.minutos, 0),
+    };
+  }
+
+  // compatibilidade com livros salvos antes da divisão em partes
+  const partesDe = (atual) =>
+    atual.partes || { legado: { meta: Object.fromEntries(META.map((k) => [k, atual[k]])), capitulos: atual.capitulos, assinatura: atual.assinatura, recebido: atual.recebido || 0, origem: atual.origem } };
+
   // retorna 'novo' | 'atualizado' | 'igual' | 'oculto'
-  async function salvar(livro) {
+  async function salvar(livro, fonte) {
     const ocultos = LS.get('ocultos', []);
+    if (livro.origem === 'embutido' && ocultos.includes(livro.id)) return 'oculto';
     const atual = await DB.get(livro.id);
-    if (livro.origem === 'embutido') {
-      if (ocultos.includes(livro.id)) return 'oculto';
-      if (atual && atual.origem !== 'embutido' && livro.versao <= atual.versao) return 'igual';
-    }
-    if (atual && atual.assinatura === livro.assinatura) return 'igual';
-    livro.recebido = Date.now();
-    await DB.put(livro);
+    const partes = atual ? partesDe(atual) : {};
+    const ant = partes[fonte];
+    if (ant && ant.assinatura === livro.assinatura) return 'igual';
+    // conteúdo embutido no APK não sobrescreve versão mais nova vinda do repo/importação
+    if (livro.origem === 'embutido' && ant && ant.origem !== 'embutido' && livro.versao <= (ant.meta.versao || 1)) return 'igual';
+    if (livro.origem === 'embutido' && atual && !ant && atual.partes === undefined && atual.origem !== 'embutido') return 'igual';
+    partes[fonte] = {
+      meta: Object.fromEntries(META.map((k) => [k, livro[k]])),
+      capitulos: livro.capitulos,
+      assinatura: livro.assinatura,
+      recebido: Date.now(),
+      origem: livro.origem,
+    };
+    await DB.put(compor(livro.id, partes));
     if (ocultos.includes(livro.id)) LS.set('ocultos', ocultos.filter((x) => x !== livro.id));
     return atual ? 'atualizado' : 'novo';
   }
 
-  async function importarDados(dados, origem) {
+  // fonte: nome do arquivo (mesmo nome = mesma parte) ou null para texto colado
+  async function importarDados(dados, origem, fonte) {
     const r = { novo: 0, atualizado: 0, igual: 0, oculto: 0, erros: [] };
     for (const b of extrair(dados)) {
       try {
-        r[await salvar(normalizar(b, origem))]++;
+        const livro = normalizar(b, origem);
+        const chave = fonte ? 'arquivo:' + fonte : 'colado:' + livro.capitulos.map((c) => c.numero).join(',');
+        r[await salvar(livro, chave)]++;
       } catch (e) {
         r.erros.push(e.message);
       }
@@ -194,7 +234,7 @@
       for (const arq of idx.arquivos || []) {
         try {
           const dados = parseJSON(await (await fetch('conteudo/' + encodeURIComponent(arq))).text());
-          const r = await importarDados(dados, 'embutido');
+          const r = await importarDados(dados, 'embutido', arq);
           mudou += r.novo + r.atualizado;
         } catch (e) {
           console.warn('Falha ao carregar embutido', arq, e);
@@ -224,7 +264,7 @@
         if (shas[f.path] === f.sha) continue;
         try {
           const txt = await (await fetch(`${f.download_url}?v=${f.sha}`, { cache: 'no-store' })).text();
-          const r = await importarDados(parseJSON(txt), 'repo');
+          const r = await importarDados(parseJSON(txt), 'repo', f.name);
           tot.novo += r.novo;
           tot.atualizado += r.atualizado;
           r.erros.forEach((e) => tot.erros.push(`${f.name}: ${e}`));
@@ -253,7 +293,7 @@
     const tot = { novo: 0, atualizado: 0, igual: 0, erros: [] };
     for (const f of files) {
       try {
-        const r = await importarDados(parseJSON(await f.text()), 'importado');
+        const r = await importarDados(parseJSON(await f.text()), 'importado', f.name);
         tot.novo += r.novo;
         tot.atualizado += r.atualizado;
         tot.igual += r.igual;
@@ -274,12 +314,14 @@
   // ---------- Progresso ----------
   const prog = (id) => progresso[id] || { caps: {} };
   const ultimaLeitura = (id) => progresso[id] && progresso[id].em;
-  function salvarProg(id, i, pct, forcarLido) {
-    const p = (progresso[id] = progresso[id] || { caps: {} });
-    const c = (p.caps[i] = p.caps[i] || { pct: 0, lido: false });
+  const capProg = (livro, i) => prog(livro.id).caps[livro.capitulos[i]?.numero];
+  function salvarProg(livro, i, pct, forcarLido) {
+    const n = livro.capitulos[i].numero;
+    const p = (progresso[livro.id] = progresso[livro.id] || { caps: {} });
+    const c = (p.caps[n] = p.caps[n] || { pct: 0, lido: false });
     c.pct = pct;
     if (pct >= 0.97 || forcarLido) c.lido = true;
-    p.ultimo = i;
+    p.ultimo = n;
     p.em = Date.now();
     LS.set('progresso', progresso);
   }
@@ -287,17 +329,18 @@
     const p = prog(livro.id);
     let lidas = 0;
     livro.capitulos.forEach((c, i) => {
-      const cp = p.caps[i];
+      const cp = p.caps[c.numero];
       if (cp) lidas += cp.lido ? c.palavras : c.palavras * Math.min(cp.pct || 0, 1);
     });
     const tot = livro.capitulos.reduce((a, c) => a + c.palavras, 0) || 1;
     return Math.min(1, lidas / tot);
   }
-  const capsLidos = (livro) => livro.capitulos.filter((_, i) => prog(livro.id).caps[i]?.lido).length;
+  const capsLidos = (livro) => livro.capitulos.filter((c) => prog(livro.id).caps[c.numero]?.lido).length;
   function proximoCap(livro) {
     const p = prog(livro.id);
-    if (p.ultimo != null && p.ultimo < livro.capitulos.length && !p.caps[p.ultimo]?.lido) return p.ultimo;
-    const i = livro.capitulos.findIndex((_, k) => !p.caps[k]?.lido);
+    const u = livro.capitulos.findIndex((c) => c.numero === p.ultimo);
+    if (u >= 0 && !p.caps[p.ultimo]?.lido) return u;
+    const i = livro.capitulos.findIndex((c) => !p.caps[c.numero]?.lido);
     return i < 0 ? 0 : i;
   }
 
@@ -438,6 +481,10 @@
     const pct = pctLivro(l);
     const prox = proximoCap(l);
     const iniciado = Object.keys(p.caps).length > 0;
+    const nPartes = Object.keys(l.partes || {}).length;
+    const nums = l.capitulos.map((c) => c.numero);
+    const faltando = [];
+    for (let n = 1; n < Math.max(...nums) && faltando.length < 20; n++) if (!nums.includes(n)) faltando.push(n);
     const origem = { embutido: 'embutido no app', repo: 'sincronizado do repo', importado: 'importado' }[l.origem] || l.origem;
 
     view.innerHTML = `
@@ -466,7 +513,7 @@
       <h2 class="secao"><span class="mono">02</span> Capítulos</h2>
       <ol class="caps">
         ${l.capitulos.map((c, i) => {
-          const cp = p.caps[i];
+          const cp = p.caps[c.numero];
           const st = cp?.lido ? 'lido' : cp?.pct > 0.02 ? 'lendo' : '';
           return `<li><a class="cap ${st}" href="#/ler/${encodeURIComponent(l.id)}/${i}">
             <span class="cap-num mono">${pad(c.numero)}</span>
@@ -481,7 +528,8 @@
       </ol>
 
       <div class="livro-rodape mono dim mini">
-        <span>origem: ${esc(origem)} · v${l.versao}${l.atualizado_em ? ' · ' + esc(l.atualizado_em) : ''}</span>
+        <span>origem: ${esc(origem)} · v${l.versao}${l.atualizado_em ? ' · ' + esc(l.atualizado_em) : ''}${nPartes > 1 ? ` · ${nPartes} partes` : ''}</span>
+        ${faltando.length ? `<span>⚠ capítulos ainda não recebidos: ${faltando.join(', ')}</span>` : ''}
         <div class="linha-btns">
           <button class="btn mini" id="bZerar">zerar progresso</button>
           <button class="btn mini perigo" id="bRemover">${ic('lixo')} remover</button>
@@ -551,13 +599,13 @@
     aplicarPref(leitor);
     const pBar = $('#pBar');
     const lTopo = $('#lTopo');
-    const cp = prog(l.id).caps[i];
+    const cp = capProg(l, i);
 
     const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
     requestAnimationFrame(() => {
       const alvo = cp && !cp.lido && cp.pct > 0.02 ? cp.pct * maxScroll() : 0;
       window.scrollTo(0, alvo);
-      salvarProg(l.id, i, cp ? cp.pct : 0);
+      salvarProg(l, i, cp ? cp.pct : 0);
     });
 
     let ultimoY = scrollY, tSalvar;
@@ -570,13 +618,13 @@
       ultimoY = y;
       clearTimeout(tSalvar);
       tSalvar = setTimeout(() => {
-        const atual = prog(l.id).caps[i];
-        salvarProg(l.id, i, atual?.lido ? Math.max(pct, atual.pct) : pct);
+        const atual = capProg(l, i);
+        salvarProg(l, i, atual?.lido ? Math.max(pct, atual.pct) : pct);
       }, 300);
     };
     addEventListener('scroll', onScroll, { passive: true });
     // capítulo curto (sem rolagem) conta como lido ao abrir
-    setTimeout(() => { if (maxScroll() <= 1) salvarProg(l.id, i, 1, true); }, 600);
+    setTimeout(() => { if (maxScroll() <= 1) salvarProg(l, i, 1, true); }, 600);
 
     $('#bAa').onclick = () => abrirAparencia(leitor);
     $('#bIndice').onclick = () => abrirIndice(l, i);
@@ -584,7 +632,7 @@
       a.onclick = (e) => {
         e.preventDefault();
         const href = a.getAttribute('href');
-        if (a.classList.contains('prox')) salvarProg(l.id, i, 1, true);
+        if (a.classList.contains('prox')) salvarProg(l, i, 1, true);
         if (href.startsWith('#/livro/') && sessionStorage.getItem('navegou')) history.back();
         else location.replace(href);
       };
@@ -719,7 +767,7 @@
       $('#bImpJson').onclick = async () => {
         let dados;
         try { dados = parseJSON(t.value); } catch (e) { return toast(`JSON inválido<br><small>${esc(e.message)}</small>`, 'erro'); }
-        const r = await importarDados(dados, 'importado');
+        const r = await importarDados(dados, 'importado', null);
         resumoImport(r);
         if (!r.erros.length) fechar();
         await recarregar();
@@ -769,8 +817,8 @@
     sheet(`
       <h3>${esc(l.titulo)}</h3>
       <ol class="indice">
-        ${l.capitulos.map((c, i) => `<li><a href="#/ler/${encodeURIComponent(l.id)}/${i}" data-i="${i}" class="${i === atual ? 'atual' : ''} ${p.caps[i]?.lido ? 'lido' : ''}">
-          <span class="mono">${pad(c.numero)}</span><span>${esc(c.titulo)}</span>${p.caps[i]?.lido ? ic('check') : ''}</a></li>`).join('')}
+        ${l.capitulos.map((c, i) => `<li><a href="#/ler/${encodeURIComponent(l.id)}/${i}" data-i="${i}" class="${i === atual ? 'atual' : ''} ${p.caps[c.numero]?.lido ? 'lido' : ''}">
+          <span class="mono">${pad(c.numero)}</span><span>${esc(c.titulo)}</span>${p.caps[c.numero]?.lido ? ic('check') : ''}</a></li>`).join('')}
       </ol>`, (fechar) => {
       $('#sheetCorpo').querySelectorAll('[data-i]').forEach((a) => (a.onclick = (e) => {
         e.preventDefault();

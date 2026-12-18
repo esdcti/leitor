@@ -3,6 +3,8 @@
 App Android (APK) para ler livros e capítulos que você pede pra uma IA gerar.
 O APK é compilado no **GitHub Actions** a cada push na `main`.
 
+> 👉 **Primeira vez? Leia o [Guia passo a passo](docs/GUIA.md)**: como pedir um livro à IA, subir no GitHub (sem programar) e ler no celular.
+
 ## 📱 Instalar
 
 Baixe no celular: **https://github.com/esdcti/leitor/releases/latest/download/Leitor.apk**
@@ -19,10 +21,13 @@ Versões novas instalam **por cima** da anterior (mesma assinatura), sem perder 
 | **Embutido** | Todo `.json` em `conteudo/` também vai dentro do próximo APK gerado (funciona offline desde a instalação) | Sim |
 
 > Pushes que mudam só `conteudo/` ou `.md` **não** geram APK novo (não precisa). Para forçar: aba *Actions* → *Build APK* → *Run workflow*.
+> Esses pushes disparam o workflow **Validar conteúdo**, que fica ✅/❌ e aponta o erro se algum JSON estiver quebrado.
+
+**Livros em partes:** vários arquivos com o **mesmo `id`** viram um livro só. Os capítulos são unidos pelo `numero`, e se o mesmo número aparecer em mais de um arquivo, vale o mais recente. Útil quando a IA corta respostas longas: peça "capítulos 1 a 3", depois "4 a 6" e salve cada resposta num arquivo.
 
 ## 🧩 Formato do JSON
 
-Um arquivo = um livro. Exemplo completo: [`conteudo/como-funcionam-os-llms.json`](conteudo/como-funcionam-os-llms.json).
+Um arquivo = um livro. Exemplos completos: [`conteudo/como-funcionam-os-llms.json`](conteudo/como-funcionam-os-llms.json) e [`conteudo/hyper-v-na-pratica.json`](conteudo/hyper-v-na-pratica.json) (8 capítulos).
 
 ```json
 {
@@ -62,7 +67,7 @@ Um arquivo = um livro. Exemplo completo: [`conteudo/como-funcionam-os-llms.json`
 | `cor` | — | Cor da capa em hex (`#22d3ee`). Se faltar, é gerada a partir do id |
 | `versao`, `atualizado_em` | — | Informativos (aparecem no rodapé do livro) |
 
-**Markdown suportado:** `##` títulos, **negrito**, *itálico*, ~~riscado~~, `código`, blocos de código com linguagem, citações `>`, listas (inclusive aninhadas), tabelas, links e `---`.
+**Markdown suportado:** `##` títulos, **negrito**, *itálico*, ~~riscado~~, `código`, blocos de código com linguagem, citações `>`, listas (inclusive aninhadas e checklists `- [x]`), tabelas, links e `---`.
 
 Também é aceito um arquivo com vários livros: `[ {livro}, {livro} ]` ou `{ "livros": [ ... ] }`.
 
@@ -99,7 +104,7 @@ Regras para "conteudo":
 - Escape corretamente quebras de linha (\n) e aspas dentro das strings JSON.
 ````
 
-Para livros longos, peça em partes ("gere os capítulos 1 a 3", depois "4 a 6" com o mesmo `id`) e junte os capítulos no mesmo arquivo — ou mantenha o mesmo `id` e aumente `versao` ao reenviar o arquivo completo.
+Para livros longos, peça em partes ("gere os capítulos 1 a 3", depois "4 a 6" com o mesmo `id`) e salve cada resposta num arquivo separado. O app junta tudo. Mais prompts (sumário primeiro, partes) no [Guia](docs/GUIA.md#-parte-1--pedir-o-livro-à-ia).
 
 ## 🛠️ Desenvolvimento
 

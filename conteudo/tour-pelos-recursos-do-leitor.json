@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/esdcti/leitor/main/docs/livro.schema.json",
+  "id": "tour-pelos-recursos-do-leitor",
+  "titulo": "Tour pelos recursos do Leitor",
+  "subtitulo": "Formatação suportada e funções de leitura",
+  "autor": "Equipe Leitor",
+  "tema": "Leitor",
+  "icone": "🧭",
+  "tags": [
+    "guia",
+    "markdown",
+    "recursos"
+  ],
+  "descricao": "Um livro curto que demonstra **todos os formatos** que o app exibe e ensina a usar destaques, voz, páginas, busca e estatísticas.",
+  "cor": "#a78bfa",
+  "idioma": "pt-BR",
+  "versao": 1,
+  "atualizado_em": "2026-12-18",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "Tudo o que o Markdown do Leitor suporta",
+      "resumo": "Caixas de destaque, tabelas, código com cores, fórmulas, diagramas e imagens.",
+      "conteudo": "Este capítulo mostra **tudo o que o Leitor sabe exibir**. Use-o como referência para pedir conteúdos à IA — basta dizer \"use estes recursos de Markdown\".\n\n## Texto e ênfase\n\nVocê pode usar **negrito**, *itálico*, ~~riscado~~, `código inline` e até ==marca-texto no próprio conteúdo==. Links abrem no navegador: [repositório do Leitor](https://github.com/esdcti/leitor).\n\n## Caixas de destaque\n\n> [!NOTA]\n> Informação complementar, que ajuda a entender o contexto.\n\n> [!DICA]\n> Um atalho ou boa prática. Ex.: selecione um trecho para **destacar** e anotar.\n\n> [!IMPORTANTE]\n> Algo que o leitor não pode deixar passar.\n\n> [!ATENÇÃO] Cuidado com checkpoints\n> Caixas aceitam um título personalizado na primeira linha.\n\n> [!CUIDADO]\n> Ações perigosas ou irreversíveis.\n\n## Listas e checklists\n\n1. Passo um\n2. Passo dois\n   - detalhe aninhado\n   - outro detalhe\n3. Passo três\n\n- [x] Tarefa concluída\n- [ ] Tarefa pendente\n\n## Tabelas\n\n| Recurso | Sintaxe | Alinhamento |\n|---|:---:|---:|\n| Negrito | `**texto**` | à direita |\n| Fórmula | `$E=mc^2$` | à direita |\n| Diagrama | ` ```mermaid ` | à direita |\n\n## Código com realce de sintaxe\n\n```powershell\nGet-VM | Where-Object State -eq 'Running' |\n  Select-Object Name, CPUUsage, @{N='MemGB';E={$_.MemoryAssigned/1GB}}\n```\n\n```python\ndef fibonacci(n: int) -> list[int]:\n    seq = [0, 1]\n    while len(seq) < n:\n        seq.append(seq[-1] + seq[-2])\n    return seq[:n]\n```\n\n## Fórmulas matemáticas\n\nA famosa equação de Einstein, $E = mc^2$, aparece no meio do texto. Em destaque:\n\n$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$\n\nE a fórmula de Bhaskara: $x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$. Valores em reais como R$ 10 continuam normais.\n\n## Diagramas\n\n```mermaid\nflowchart TD\n    A[Pedir livro à IA] --> B[JSON]\n    B --> C{Como enviar?}\n    C -->|Colar| D[App]\n    C -->|GitHub| E[Repositório]\n    E -->|Sincronizar| D\n```\n\n## Imagens\n\n![Ícone do Leitor desenhado em SVG](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMjYwIiB2aWV3Qm94PSIwIDAgNjQwIDI2MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeDI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzIyZDNlZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2E3OGJmYSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMjYwIiByeD0iMjQiIGZpbGw9IiMwYzEzMjIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMyMCA3MCBMMTgwIDU1IEwxODAgMTk1IEwzMjAgMjEwIFoiLz48cGF0aCBkPSJNMzIwIDcwIEw0NjAgNTUgTDQ2MCAxOTUgTDMyMCAyMTAgWiIvPjwvZz48ZyBzdHJva2U9IiNjZmUzZmYiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDUgOTUgTDI5NSAxMDVNMjA1IDEyNSBMMjk1IDEzNU0yMDUgMTU1IEwyOTUgMTY1TTM0NSAxMDUgTDQzNSA5NU0zNDUgMTM1IEw0MzUgMTI1TTM0NSAxNjUgTDQwNSAxNTgiLz48L2c+PHRleHQgeD0iMzIwIiB5PSIyNDUiIGZpbGw9IiM4YTk3YjgiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmltYWdlbSBlbWJ1dGlkYSAoZGF0YTppbWFnZS9zdmcreG1sKTwvdGV4dD48L3N2Zz4= \"Imagens podem ser URLs https:// ou embutidas\")\n\nToque na imagem para ampliar.\n\n---\n\nNo próximo capítulo, um tour pelas funções de leitura."
+    },
+    {
+      "numero": 2,
+      "titulo": "Funções de leitura",
+      "resumo": "Aparência, páginas, destaques, voz, busca, estantes, estatísticas e backup.",
+      "conteudo": "O Leitor tem várias funções para tornar o estudo mais confortável. Experimente cada uma enquanto lê este capítulo.\n\n## Aparência (botão Aa)\n\n- **Temas:** Noite, AMOLED, Sépia, Claro e **Auto**, que alterna entre claro e escuro conforme a hora do dia.\n- **Modo de leitura:** *Rolagem* contínua ou *Páginas*. No modo páginas, toque nas laterais da tela ou deslize para virar.\n- **Fonte, tamanho e espaçamento** ajustáveis.\n- **Modo foco:** esconde a barra superior. Toque no texto para mostrá-la de novo.\n- **Tela ligada:** a tela não apaga enquanto você lê.\n\n## Destaques e anotações\n\n1. Selecione um trecho do texto, como você faria para copiar.\n2. Na barra que aparece, toque em **Destacar** ou **Nota**.\n3. Toque num trecho destacado para mudar a cor, escrever uma anotação ou apagar.\n\nTodos os destaques ficam reunidos na aba **Destaques** da página do livro e podem ser compartilhados.\n\n> [!DICA]\n> Experimente agora: selecione esta frase e toque em \"Destacar\".\n\n## Ouvir o capítulo\n\nToque no ícone de **fone de ouvido** no topo. O app lê o texto em voz alta, destacando o parágrafo atual. Você pode pausar, pular parágrafos e mudar a velocidade. Ao fim do capítulo, ele segue para o próximo automaticamente.\n\n## Buscar\n\nNa página do livro, a aba **Buscar** procura palavras em todos os capítulos, sem diferenciar acentos. Tocar num resultado abre o capítulo já no trecho encontrado.\n\n## Biblioteca organizada\n\n- **Favoritos** (♥) e **estantes** personalizadas, como \"Estudar\" ou \"Trabalho\".\n- Filtros por tema, em andamento e concluídos, e ordenação por título, progresso ou recentes.\n- Os livros concluídos ficam numa seção separada.\n\n## Estatísticas\n\nO ícone de gráfico na biblioteca mostra minutos lidos por dia, sequência de dias seguidos (🔥), tempo total e livros concluídos.\n\n## Seus dados\n\n- **Backup:** em Ajustes, exporte um arquivo com livros, progresso, destaques e estatísticas e restaure quando quiser.\n- **Vários aparelhos:** com um token do GitHub (permissão *gist*), o progresso e os destaques sincronizam entre celular, tablet e a versão web.\n- **Repositórios privados e várias fontes** de conteúdo ao mesmo tempo.\n\nBoa leitura!"
+    }
+  ]
+}

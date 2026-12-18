@@ -1,0 +1,6 @@
+node_modules/
+android/
+www/conteudo/
+www/js/versao.js
+*.apk
+.DS_Store

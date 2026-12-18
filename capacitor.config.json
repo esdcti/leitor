@@ -1,0 +1,16 @@
+{
+  "appId": "com.esdcti.leitor",
+  "appName": "Leitor",
+  "webDir": "www",
+  "backgroundColor": "#070b14",
+  "android": {
+    "backgroundColor": "#070b14"
+  },
+  "plugins": {
+    "StatusBar": {
+      "backgroundColor": "#070b14",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
+  }
+}

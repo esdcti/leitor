@@ -1,0 +1,97 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    # livros novos chegam pelo botão "sincronizar" do app, sem precisar de novo APK
+    paths-ignore:
+      - 'conteudo/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSAO: 1.0.${{ github.run_number }}
+      # Keystore própria via secrets (opcional). Sem secrets, usa keystore/leitor.p12 do repo.
+      KS_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD || 'leitor-apk' }}
+      KS_ALIAS: ${{ secrets.KEYSTORE_ALIAS || 'leitor' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Validar e embutir conteúdo
+        run: node scripts/prepare.mjs
+
+      - name: Gerar projeto Android
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#070b14' --iconBackgroundColorDark '#070b14' \
+            --splashBackgroundColor '#070b14' --splashBackgroundColorDark '#070b14'
+          npx cap sync android
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"$APP_VERSAO\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+          chmod +x android/gradlew
+
+      - name: Compilar (release)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Assinar APK
+        run: |
+          if [ -n "$KS_BASE64" ]; then echo "$KS_BASE64" | base64 -d > ks.p12; else cp keystore/leitor.p12 ks.p12; fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks ks.p12 --ks-type PKCS12 --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --ks-key-alias "$KS_ALIAS" --out "Leitor-$APP_VERSAO.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "Leitor-$APP_VERSAO.apk"
+          cp "Leitor-$APP_VERSAO.apk" Leitor.apk
+          rm ks.p12
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Leitor-${{ env.APP_VERSAO }}
+          path: Leitor-${{ env.APP_VERSAO }}.apk
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSAO }}
+          name: Leitor v${{ env.APP_VERSAO }}
+          make_latest: true
+          body: |
+            📱 **Instalar:** baixe `Leitor.apk` abaixo no celular e abra o arquivo.
+
+            Link fixo para a versão mais recente:
+            https://github.com/${{ github.repository }}/releases/latest/download/Leitor.apk
+
+            Commit: ${{ github.sha }}
+          files: |
+            Leitor.apk
+            Leitor-${{ env.APP_VERSAO }}.apk

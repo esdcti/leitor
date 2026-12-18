@@ -1,0 +1,37 @@
+{
+  "id": "como-funcionam-os-llms",
+  "titulo": "Como Funcionam os LLMs",
+  "subtitulo": "Uma introdução acessível aos grandes modelos de linguagem",
+  "autor": "Gerado por IA",
+  "tema": "Inteligência Artificial",
+  "tags": [
+    "ia",
+    "llm",
+    "transformers",
+    "introdução"
+  ],
+  "descricao": "Do *próximo token* ao Transformer: entenda, sem matemática pesada, o que acontece dentro de um assistente de IA quando ele responde você.",
+  "cor": "#22d3ee",
+  "versao": 1,
+  "atualizado_em": "2026-12-18",
+  "capitulos": [
+    {
+      "numero": 1,
+      "titulo": "Prevendo a próxima palavra",
+      "resumo": "A ideia surpreendentemente simples por trás de toda resposta de uma IA: tokens, probabilidades e temperatura.",
+      "conteudo": "Quando você conversa com um assistente de IA, a sensação é de diálogo. Mas, por baixo do capô, acontece algo surpreendentemente simples de descrever: **o modelo está tentando adivinhar qual é o próximo pedaço de texto**.\n\nSó isso. Repetido milhares de vezes por segundo.\n\n## O jogo de completar frases\n\nImagine a frase: *\"O céu está...\"*. Você provavelmente pensou em \"azul\", \"nublado\" ou \"lindo\". Seu cérebro atribuiu, sem perceber, uma **probabilidade** a cada opção. Um modelo de linguagem faz exatamente isso, só que com uma precisão estatística treinada em trilhões de palavras.\n\nO processo de geração funciona em ciclo:\n\n1. O modelo recebe o texto até aqui.\n2. Calcula a probabilidade de cada próximo pedaço possível.\n3. Escolhe um (nem sempre o mais provável — já chegaremos lá).\n4. Acrescenta o escolhido ao texto e volta ao passo 1.\n\n> A \"inteligência\" aparente não está em uma regra escrita por alguém, mas nos padrões que emergem quando um modelo aprende a prever texto muito, muito bem.\n\n## Tokens: as peças do quebra-cabeça\n\nOs modelos não leem letras nem palavras inteiras, e sim **tokens** — fragmentos que podem ser uma palavra, parte dela ou um sinal de pontuação.\n\n| Texto | Tokens (aproximados) |\n|---|---|\n| `casa` | `casa` |\n| `inacreditável` | `in` · `acred` · `itável` |\n| `GPU!` | `GPU` · `!` |\n\nEm média, em português, **1 token equivale a uns 3 ou 4 caracteres**. É por isso que limites e preços de APIs são medidos em tokens, não em palavras.\n\n## Temperatura: o botão da criatividade\n\nSe o modelo sempre escolhesse o token mais provável, as respostas seriam repetitivas e previsíveis. Por isso existe a **temperatura**:\n\n- **Baixa (0–0.3):** respostas mais focadas e consistentes. Ótima para código e fatos.\n- **Média (0.5–0.8):** equilíbrio entre coerência e variedade.\n- **Alta (1.0+):** mais criatividade — e mais risco de divagar.\n\n---\n\nNo próximo capítulo, vamos abrir a caixa e entender a peça que tornou tudo isso possível: o **Transformer**."
+    },
+    {
+      "numero": 2,
+      "titulo": "Transformers e o mecanismo de atenção",
+      "resumo": "A arquitetura de 2017 que mudou tudo, e como cada palavra aprende a 'prestar atenção' nas outras.",
+      "conteudo": "Em 2017, um artigo com o título provocativo *\"Attention Is All You Need\"* apresentou uma arquitetura chamada **Transformer**. Praticamente todo modelo de linguagem moderno descende dela.\n\n## O problema que precisava ser resolvido\n\nAntes, redes neurais liam o texto **em sequência**, palavra por palavra, como quem lê com o dedo. Isso tinha dois problemas:\n\n- Era **lento**, porque não dava para paralelizar.\n- O modelo **esquecia** o começo de frases longas.\n\n## A ideia central: atenção\n\nO mecanismo de **atenção** permite que cada token \"olhe\" para todos os outros ao mesmo tempo e decida quais são relevantes para ele.\n\nConsidere a frase:\n\n> \"O robô pegou a caixa porque **ela** era leve.\"\n\nPara entender a quem \"ela\" se refere, o modelo precisa relacionar essa palavra com \"caixa\" — e não com \"robô\". A atenção calcula exatamente essas relações, atribuindo um peso a cada par de tokens.\n\n## Como isso vira matemática\n\nCada token é transformado em três vetores:\n\n- **Query (Q):** o que eu estou procurando?\n- **Key (K):** o que eu tenho a oferecer?\n- **Value (V):** qual informação eu carrego?\n\nA relevância entre dois tokens é calculada comparando a *query* de um com a *key* do outro. Em código, a essência é curta:\n\n```python\nimport numpy as np\n\ndef atencao(Q, K, V):\n    d = Q.shape[-1]\n    pesos = Q @ K.T / np.sqrt(d)          # similaridade entre tokens\n    pesos = np.exp(pesos) / np.exp(pesos).sum(-1, keepdims=True)  # softmax\n    return pesos @ V                      # mistura ponderada das informações\n```\n\n## Empilhando camadas\n\nUm Transformer repete esse bloco dezenas de vezes. As primeiras camadas tendem a captar padrões simples (gramática, pontuação); as mais profundas capturam relações abstratas (ironia, raciocínio, estilo).\n\n| Modelo | Camadas (aprox.) | Parâmetros (aprox.) |\n|---|:---:|---:|\n| Pequeno | 12 | 100 milhões |\n| Médio | 32 | 7 bilhões |\n| Grande | 80+ | centenas de bilhões |\n\n**Parâmetros** são os números ajustados durante o treinamento — a \"memória\" estatística do modelo.\n\n---\n\nAgora que sabemos *como* o modelo processa texto, falta entender *como ele aprende*. É o assunto do próximo capítulo."
+    },
+    {
+      "numero": 3,
+      "titulo": "Como um modelo aprende",
+      "resumo": "Pré-treinamento, ajuste fino e alinhamento — e por que modelos às vezes inventam coisas.",
+      "conteudo": "Um modelo recém-criado é só uma montanha de números aleatórios. Ele vira algo útil em três grandes etapas.\n\n## 1. Pré-treinamento: ler a internet\n\nNa primeira fase, o modelo lê uma quantidade colossal de texto — livros, artigos, código, fóruns — e pratica uma única tarefa: **prever o próximo token**.\n\nCada vez que erra, um algoritmo chamado *gradiente descendente* ajusta levemente os bilhões de parâmetros para que o erro diminua. Depois de trilhões de repetições, o modelo internalizou gramática, fatos, estilos e até certas formas de raciocínio.\n\n> Pré-treinar um modelo grande pode exigir milhares de GPUs trabalhando por semanas ou meses.\n\n## 2. Ajuste fino: aprender a conversar\n\nO modelo pré-treinado sabe completar texto, mas não sabe *seguir instruções*. Peça \"escreva um poema\" e ele pode simplesmente continuar a sua frase.\n\nNo **ajuste fino supervisionado**, ele é treinado com exemplos de boas interações:\n\n- Pergunta → resposta clara e útil\n- Instrução → execução correta\n- Pedido perigoso → recusa educada\n\n## 3. Alinhamento com feedback\n\nPor fim, entra o aprendizado por reforço com feedback (humano ou de outros modelos). Respostas diferentes para o mesmo pedido são comparadas, e o modelo é recompensado pelas melhores — mais úteis, honestas e seguras.\n\n## Por que modelos \"alucinam\"?\n\nLembre-se do capítulo 1: o modelo gera o texto **mais plausível**, não necessariamente o **verdadeiro**. Quando falta informação, ele pode produzir algo que *soa* correto mas não é.\n\nBoas práticas para reduzir isso:\n\n1. Forneça contexto e fontes no próprio pedido.\n2. Peça para o modelo dizer quando não souber.\n3. Verifique fatos críticos em fontes confiáveis.\n\n## Resumo do livro\n\n- LLMs **preveem o próximo token**, repetidamente.\n- O **Transformer** e o mecanismo de **atenção** permitem entender contexto longo.\n- O aprendizado acontece em **pré-treinamento**, **ajuste fino** e **alinhamento**.\n- Plausível ≠ verdadeiro: **confie, mas verifique**.\n\nParabéns por chegar até aqui! Agora você entende melhor a ferramenta que, inclusive, gerou este livro."
+    }
+  ]
+}

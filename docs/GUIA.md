@@ -34,7 +34,9 @@ Este guia foi escrito para quem **nunca usou GitHub nem programou**. Siga na ord
 
 **Para atualizar o app no futuro:** repita os mesmos passos. A versão nova instala **por cima** da antiga, e você **não perde** livros nem progresso.
 
-> 💡 Você só precisa reinstalar quando o app ganhar funções novas. **Livros novos NÃO exigem reinstalar.**
+> 💡 Você só precisa reinstalar quando o app ganhar funções novas (o próprio app mostra um aviso na biblioteca). **Livros novos NÃO exigem reinstalar.**
+
+**No computador (ou iPhone), sem instalar nada:** abra **https://esdcti.github.io/leitor/** no navegador. É o mesmo app, com os mesmos livros. No Chrome/Edge aparece a opção **Instalar app** na barra de endereço; no iPhone, use **Compartilhar → Adicionar à Tela de Início**. Depois de aberto uma vez, funciona até sem internet.
 
 ---
 
@@ -237,7 +239,7 @@ Peça à IA os capítulos novos com o **mesmo `id`** e a numeração seguinte (e
 - **Do celular:** abra o livro → role até o final → **remover**.
 - **Do GitHub:** abra o arquivo → menu **"…"** → **Delete file** → **Commit changes**.
 
-> Apagar do GitHub **não apaga** dos celulares que já baixaram o livro (para você não perder nada sem querer). Para sumir do app, use também o botão **remover** no celular.
+> Apagar do GitHub **não apaga** dos celulares que já baixaram o livro (para você não perder nada sem querer). Para sumir do app, use também o botão **remover** no celular, ou ative em **Ajustes** a opção *"Remover do app livros apagados do repositório"*: na próxima sincronização o app pergunta se pode remover.
 
 ---
 
@@ -252,19 +254,39 @@ Peça à IA os capítulos novos com o **mesmo `id`** e a numeração seguinte (e
 | Mudei o livro no GitHub, mas o app mostra o texto antigo | Toque em ⟳. Se não resolver, vá em **Ajustes → Baixar tudo de novo**. |
 | Os capítulos aparecem **fora de ordem** ou faltando | Confira o campo `"numero"` de cada capítulo. Em livros em partes, cada parte deve continuar a numeração da anterior. |
 | O celular **não instala** o APK | Ative *"Permitir desta fonte"* para o navegador que fez o download. Se aparecer *"conflito com pacote existente"*, desinstale a versão antiga uma vez e instale de novo. |
+| A leitura em voz alta não fala nada | No Android, confira em *Configurações → Acessibilidade → Saída de conversão de texto em voz* se há um mecanismo de voz instalado (ex.: *Speech Services by Google*) e baixe a voz em português. |
+| Troquei de celular e quero meus destaques e progresso | Antes, no celular antigo: **Ajustes → Backup → Exportar backup** e guarde o arquivo. No novo: **Restaurar backup**. Ou use a sincronização entre aparelhos (abaixo). |
 | A sincronização ao abrir é lenta ou não quero que aconteça | **Ajustes → desmarque "Sincronizar ao abrir o app"**. Você ainda pode usar o ⟳ quando quiser. |
 
 ---
 
 ## 📖 Usando o app no dia a dia
 
-- **Biblioteca:** busca, filtro por tema e o card **"Continuar lendo"** com o último livro aberto.
-- **Na leitura:**
-  - **Aa** (canto superior direito): tema (Noite, AMOLED, Sépia, Claro), fonte, tamanho da letra e espaçamento.
-  - **☰**: lista de capítulos, para pular para qualquer um.
-  - A barra fina no topo mostra quanto você já leu do capítulo.
-  - Ao chegar ao final, o capítulo é marcado como lido ✓. Use **próximo →** para seguir.
-- O app lembra **onde você parou** em cada capítulo.
+> 🧭 O app já vem com o livro **"Tour pelos recursos do Leitor"**: abra-o para ver e testar tudo o que está abaixo.
+
+### Biblioteca
+- **Busca**, **ordenação** (recentes, título, tema, progresso) e **filtros**: favoritos, em andamento, concluídos, por estante e por tema.
+- O card **"Continuar lendo"** leva direto ao ponto onde você parou. Livros terminados vão para a seção **Concluídos**.
+- O ícone de **gráfico** abre as **estatísticas**: minutos lidos por dia, sequência de dias seguidos 🔥, tempo total e livros concluídos.
+
+### Página do livro
+- **♥ Favoritar**, **Estantes** (crie as suas, como "Estudar" ou "Trabalho") e **Compartilhar** o livro como arquivo.
+- Abas **Capítulos**, **Destaques** (tudo o que você marcou) e **Buscar** (procura em todos os capítulos, sem se importar com acentos).
+- Mostra quanto falta para terminar o livro, em minutos.
+
+### Na leitura
+- **Aa** (canto superior direito): tema (Auto, Noite, AMOLED, Sépia, Claro), modo **Rolagem** ou **Páginas**, fonte, tamanho, espaçamento, **modo foco** e **tela ligada**.
+- **Modo páginas:** toque na **direita** para avançar, na **esquerda** para voltar, ou deslize o dedo.
+- **🎧 Ouvir:** o app lê o capítulo em voz alta, destacando o parágrafo atual. Dá para pausar, pular e mudar a velocidade; no fim, segue para o próximo capítulo.
+- **Destacar e anotar:** selecione um trecho (toque e segure) → **Destacar** ou **Nota**. Toque num destaque para trocar a cor, editar a nota, copiar ou apagar.
+- **☰**: lista de capítulos. A barra fina no topo mostra quanto você já leu, e ao lado aparece o tempo que falta no capítulo.
+- Imagens podem ser ampliadas com um toque. O botão **Voltar** do Android fecha painéis e volta de tela.
+
+### Seus dados (Ajustes ⚙️)
+- **Backup:** *Exportar backup* gera um arquivo com livros, progresso, destaques, estantes e estatísticas. *Restaurar backup* traz tudo de volta.
+- **Sincronizar progresso entre aparelhos:** crie um token no GitHub com a permissão **gist** (o botão *Criar token* já abre a página certa), cole no app e use **o mesmo token** em todos os aparelhos (celular, tablet, versão web). Os dados ficam num Gist **secreto** da sua conta.
+- **Fontes de conteúdo:** dá para ler de **vários repositórios** ao mesmo tempo, inclusive **privados** (informando um token de leitura).
+- **Idioma:** português, inglês ou espanhol (o padrão segue o idioma do aparelho).
 
 ---
 

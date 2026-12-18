@@ -1,0 +1,45 @@
+name: Publicar versão web (PWA)
+
+# Publica www/ no GitHub Pages (branch gh-pages): https://<dono>.github.io/<repo>/
+# Roda também quando só o conteúdo muda, para a versão web já abrir com os livros novos.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSAO: web-${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Preparar web (conteúdo + bibliotecas)
+        run: node scripts/prepare.mjs
+
+      - name: Publicar no branch gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./www
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: 'web: ${{ github.sha }}'

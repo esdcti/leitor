@@ -1,5 +1,5 @@
 /* Persistência: livros no IndexedDB, preferências/progresso no localStorage. */
-const DB = (() => {
+window.DB = (() => {
   let dbp;
   function open() {
     if (!dbp) {
@@ -32,7 +32,7 @@ const DB = (() => {
   };
 })();
 
-const LS = {
+window.LS = {
   get(k, def) {
     try {
       const v = localStorage.getItem('leitor.' + k);

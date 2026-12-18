@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/esdcti/leitor/blob/main/docs/livro.schema.json",
+  "title": "Livro do Leitor",
+  "description": "Formato de um livro (ou parte de livro) para o app Leitor. Vários arquivos com o mesmo id são unidos pelo número dos capítulos.",
+  "type": "object",
+  "required": ["titulo", "capitulos"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "description": "Identificador único (slug). Mesmo id = mesmo livro: atualiza ou junta partes.", "pattern": "^[a-z0-9-]+$" },
+    "titulo": { "type": "string", "minLength": 1 },
+    "subtitulo": { "type": "string" },
+    "autor": { "type": "string" },
+    "tema": { "type": "string", "description": "Categoria curta usada nos filtros da biblioteca." },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "descricao": { "type": "string", "description": "Aceita Markdown inline." },
+    "cor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Cor da capa." },
+    "capa": { "type": "string", "pattern": "^(https://|data:image/)", "description": "Imagem de capa (URL https ou data URI)." },
+    "icone": { "type": "string", "maxLength": 8, "description": "Emoji exibido na capa." },
+    "idioma": { "type": "string", "description": "Idioma do texto (ex.: pt-BR, en-US), usado na leitura em voz alta." },
+    "versao": { "type": "number", "exclusiveMinimum": 0 },
+    "atualizado_em": { "type": "string" },
+    "capitulos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["titulo", "conteudo"],
+        "properties": {
+          "numero": { "type": "integer", "minimum": 1 },
+          "titulo": { "type": "string", "minLength": 1 },
+          "resumo": { "type": "string" },
+          "tempo_leitura_min": { "type": "number", "exclusiveMinimum": 0 },
+          "conteudo": {
+            "description": "Markdown: ## títulos, listas, tabelas, código, > [!DICA], imagens, $fórmulas$, ```mermaid.",
+            "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "items": { "type": "string" } }]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK / IPA
 
 on:
   push:
@@ -17,7 +17,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  qualidade:
+    name: Testes e lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Testes
+        run: npm test
+      - name: Lint e formatação
+        run: npm run lint
+
   build:
+    name: Android (APK)
+    needs: qualidade
     runs-on: ubuntu-latest
     env:
       APP_VERSAO: 1.0.${{ github.run_number }}
@@ -53,6 +70,10 @@ jobs:
             --iconBackgroundColor '#070b14' --iconBackgroundColorDark '#070b14' \
             --splashBackgroundColor '#070b14' --splashBackgroundColorDark '#070b14'
           npx cap sync android
+          # Android 11+: declarar o serviço de voz (leitura em voz alta) para o app poder encontrá-lo
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q TTS_SERVICE "$M" || sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n</manifest>#' "$M"
+          grep -n "TTS_SERVICE" "$M"
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
           sed -i "s/versionName \"1.0\"/versionName \"$APP_VERSAO\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
@@ -91,7 +112,60 @@ jobs:
             Link fixo para a versão mais recente:
             https://github.com/${{ github.repository }}/releases/latest/download/Leitor.apk
 
+            🌐 Versão web (PWA): https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+            🍎 `Leitor-unsigned.ipa` (quando presente) é um build de iOS **sem assinatura**, para quem quiser
+            assinar com a própria conta Apple (Sideloadly, AltStore etc.).
+
             Commit: ${{ github.sha }}
           files: |
             Leitor.apk
             Leitor-${{ env.APP_VERSAO }}.apk
+
+  ios:
+    name: iOS (IPA sem assinatura)
+    needs: build
+    runs-on: macos-latest
+    # experimental: falha aqui não invalida o APK
+    continue-on-error: true
+    env:
+      APP_VERSAO: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Preparar web
+        run: node scripts/prepare.mjs
+
+      - name: Gerar projeto iOS
+        run: |
+          npx cap add ios
+          npx capacitor-assets generate --ios \
+            --iconBackgroundColor '#070b14' --splashBackgroundColor '#070b14' --splashBackgroundColorDark '#070b14'
+          npx cap sync ios
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSAO" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" ios/App/App/Info.plist || true
+
+      - name: Compilar (sem assinatura)
+        shell: bash
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive | tail -40
+          mkdir -p Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app Payload/
+          zip -qry Leitor-unsigned.ipa Payload
+          ls -lh Leitor-unsigned.ipa
+
+      - name: Anexar à release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSAO }}
+          files: Leitor-unsigned.ipa

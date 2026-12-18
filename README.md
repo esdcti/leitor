@@ -2,8 +2,12 @@
 
 **Um app de leitura assistida por IA.** Você pede a uma IA um livro sobre o tema que quiser e lê no celular, num leitor feito para estudar com conforto.
 
-App Android (APK) para ler livros e capítulos gerados por IA.
-O APK é compilado no **GitHub Actions** a cada push na `main`.
+App para **Android**, **web (PWA)** e **iOS** (experimental) que lê livros e capítulos gerados por IA.
+Tudo é compilado no **GitHub Actions** a cada push na `main`.
+
+**Destaques do app:** marca-texto e anotações · leitura em voz alta · modo páginas ou rolagem · busca no livro ·
+estantes e favoritos · estatísticas e sequência de dias 🔥 · diagramas, fórmulas, código colorido e imagens ·
+backup e progresso sincronizado entre aparelhos · interface em português, inglês e espanhol.
 
 > 👉 **Primeira vez? Leia o [Guia passo a passo](docs/GUIA.md)**: como pedir um livro à IA, subir no GitHub (sem programar) e ler no celular.
 
@@ -12,7 +16,13 @@ O APK é compilado no **GitHub Actions** a cada push na `main`.
 Baixe no celular: **https://github.com/esdcti/leitor/releases/latest/download/Leitor.apk**
 
 Na primeira vez o Android pede para permitir "instalar apps desconhecidos" — é normal para APKs fora da Play Store.
-Versões novas instalam **por cima** da anterior (mesma assinatura), sem perder o progresso.
+Versões novas instalam **por cima** da anterior (mesma assinatura), sem perder o progresso. O próprio app avisa quando sai uma versão nova.
+
+| Plataforma | Como usar |
+|---|---|
+| 🤖 **Android** | [`Leitor.apk`](https://github.com/esdcti/leitor/releases/latest/download/Leitor.apk) |
+| 🌐 **Web / PC** | **https://esdcti.github.io/leitor/**: abra no navegador e use *Instalar app* para tê-lo como aplicativo (funciona offline) |
+| 🍎 **iOS** | `Leitor-unsigned.ipa` em [Releases](https://github.com/esdcti/leitor/releases/latest): build **sem assinatura**, para assinar com a sua conta Apple (Sideloadly, AltStore…). Experimental |
 
 ## ➕ Três formas de colocar livros no app
 
@@ -29,7 +39,9 @@ Versões novas instalam **por cima** da anterior (mesma assinatura), sem perder 
 
 ## 🧩 Formato do JSON
 
-Um arquivo = um livro. Exemplos completos: [`conteudo/como-funcionam-os-llms.json`](conteudo/como-funcionam-os-llms.json) e [`conteudo/hyper-v-na-pratica.json`](conteudo/hyper-v-na-pratica.json) (8 capítulos).
+Um arquivo = um livro. Exemplos completos: [`conteudo/como-funcionam-os-llms.json`](conteudo/como-funcionam-os-llms.json), [`conteudo/hyper-v-na-pratica.json`](conteudo/hyper-v-na-pratica.json) (8 capítulos) e [`conteudo/tour-pelos-recursos-do-leitor.json`](conteudo/tour-pelos-recursos-do-leitor.json) (mostra **todos** os recursos de formatação).
+
+O formato também está publicado como **JSON Schema** em [`docs/livro.schema.json`](docs/livro.schema.json): coloque `"$schema": "https://raw.githubusercontent.com/esdcti/leitor/main/docs/livro.schema.json"` no arquivo e editores como o VS Code passam a validar e autocompletar os campos.
 
 ```json
 {
@@ -67,9 +79,20 @@ Um arquivo = um livro. Exemplos completos: [`conteudo/como-funcionam-os-llms.jso
 | `tema` | — | Agrupa os livros em filtros na biblioteca |
 | `tags` | — | Usadas na busca |
 | `cor` | — | Cor da capa em hex (`#22d3ee`). Se faltar, é gerada a partir do id |
+| `capa` | — | Imagem de capa: URL `https://…` ou `data:image/…` |
+| `icone` | — | Emoji exibido na capa (ex.: `"🧠"`) |
+| `idioma` | — | Idioma do texto (`pt-BR`, `en-US`…), usado na voz da leitura em voz alta |
 | `versao`, `atualizado_em` | — | Informativos (aparecem no rodapé do livro) |
 
-**Markdown suportado:** `##` títulos, **negrito**, *itálico*, ~~riscado~~, `código`, blocos de código com linguagem, citações `>`, listas (inclusive aninhadas e checklists `- [x]`), tabelas, links e `---`.
+**Markdown suportado:**
+
+- `##` títulos, **negrito**, *itálico*, ~~riscado~~, `==marca-texto==`, `código`, links e `---`
+- listas (inclusive aninhadas e checklists `- [x]`), tabelas com alinhamento, citações `>`
+- blocos de código com **realce de sintaxe** (` ```powershell `, ` ```python `, ` ```bash `…)
+- **caixas de destaque**: `> [!NOTA]`, `> [!DICA]`, `> [!IMPORTANTE]`, `> [!ATENÇÃO]`, `> [!CUIDADO]` (também em inglês: `TIP`, `WARNING`…), com título opcional na mesma linha
+- **fórmulas**: `$E=mc^2$` no meio do texto e `$$ … $$` em destaque (KaTeX)
+- **diagramas**: blocos ` ```mermaid ` (fluxogramas, sequência, etc.)
+- **imagens**: `![descrição](https://… "legenda")` ou `data:image/…` (toque para ampliar)
 
 Também é aceito um arquivo com vários livros: `[ {livro}, {livro} ]` ou `{ "livros": [ ... ] }`.
 
@@ -100,7 +123,9 @@ Responda APENAS com um JSON válido (sem texto antes ou depois), neste formato:
 
 Regras para "conteudo":
 - Markdown, com seções "##", listas, **negritos** nos conceitos-chave e exemplos concretos.
-- Use citações (>) para insights, tabelas para comparações e blocos de código só se fizer sentido.
+- Use caixas "> [!DICA]" e "> [!ATENÇÃO]" para dicas e alertas, tabelas para comparações,
+  blocos de código com a linguagem (```bash) e diagramas ```mermaid quando ajudarem a explicar.
+- Fórmulas em LaTeX entre $...$ (no texto) ou $$...$$ (em destaque), se o tema pedir.
 - Não repita o título do capítulo no início do conteúdo.
 - Termine cada capítulo conectando com o próximo.
 - Escape corretamente quebras de linha (\n) e aspas dentro das strings JSON.
@@ -117,18 +142,34 @@ Este projeto é **aberto** ([licença MIT](LICENSE)). Se quiser, **faça um fork
 1. Clique em **Fork** no topo desta página (precisa de uma conta no GitHub).
 2. No seu fork, abra a aba **Actions** e clique em **I understand my workflows, go ahead and enable them**.
 3. Ainda em **Actions**, rode **Build APK → Run workflow**. Em poucos minutos o APK aparece em **Releases** no seu fork.
-4. No app, vá em **Ajustes (⚙️) → Repositório** e troque para `seu-usuario/leitor`. Ou, para já vir configurado no APK, altere `CFG_PADRAO.repo` em [`www/js/app.js`](www/js/app.js).
+4. No app, vá em **Ajustes (⚙️) → Fontes de conteúdo** e troque para `seu-usuario/leitor`. Ou, para já vir configurado no APK, altere `APP_REPO` e `FONTE_PADRAO` no início de [`www/js/app-base.js`](www/js/app-base.js) (o `APP_REPO` também é usado no aviso de nova versão).
+   Para a versão web, ative **Settings → Pages → Branch `gh-pages`** no seu fork.
 5. Coloque os seus livros em `conteudo/` e boa leitura!
 
 > 🔐 No seu fork, troque a chave de assinatura (veja [Assinatura do APK](#assinatura-do-apk)): a chave deste repositório é pública.
+
+## 💾 Seus dados
+
+- Tudo fica **no aparelho** (IndexedDB e localStorage). Nenhum servidor do projeto recebe seus dados.
+- **Backup:** *Ajustes → Backup → Exportar* gera um `.json` com livros, progresso, destaques, estantes e estatísticas. Para restaurar, use *Restaurar backup* ou importe o arquivo como se fosse um livro.
+- **Vários aparelhos:** em *Ajustes → Sincronizar progresso entre aparelhos*, informe um [token do GitHub](https://github.com/settings/tokens/new?scopes=gist&description=Leitor) com a permissão **gist**. O app guarda progresso, destaques, estantes e estatísticas num Gist **secreto** da sua conta e une os dados de todos os aparelhos que usarem o mesmo token.
+- **Repositórios privados e várias fontes:** em *Ajustes → Fontes de conteúdo* você pode adicionar vários repositórios, branches e pastas. Para repositório privado, informe um token com leitura de conteúdo (*fine-grained*, permissão *Contents: Read*). Os tokens ficam salvos só no aparelho.
 
 Contribuições também são bem-vindas: veja o [ROADMAP](ROADMAP.md) com as próximas ideias e abra uma *Issue* ou um *Pull Request*.
 
 ## 🛠️ Desenvolvimento
 
 - App web puro em [`www/`](www/) (HTML/CSS/JS, sem framework), empacotado com **Capacitor 6**.
-- `npm run dev` → valida o conteúdo e serve o app em http://localhost:8080 para testar no navegador.
-- O projeto `android/` **não** fica no repo: é gerado no CI (`npx cap add android`).
+- Sem bundler: cada arquivo de [`www/js/`](www/js/) é carregado direto pelo `index.html`.
+  - `nucleo.js`: regras puras (partes, progresso, estatísticas, busca), testadas no Node
+  - `markdown.js`: renderizador seguro; `extras.js` carrega sob demanda highlight.js, KaTeX e Mermaid
+  - `app-base.js` (estado, sincronização, backup, Gist), `app-telas.js` (biblioteca, livro, ajustes, estatísticas), `app-leitor.js` (leitor, destaques, páginas, voz), `app.js` (rotas e início)
+  - `i18n.js` (traduções), `nativo.js` (ponte com plugins Capacitor, com alternativa web)
+- `npm install`, depois `npm run dev` → valida o conteúdo, copia as bibliotecas para `www/vendor/` e serve o app em http://localhost:8080.
+- `npm test` roda os testes (`node --test`); `npm run lint` roda ESLint e Prettier; `npm run format` formata o código.
+- O workflow **Build APK / IPA** roda testes e lint antes de compilar; o **Publicar versão web** atualiza o GitHub Pages.
+- Os projetos `android/` e `ios/` **não** ficam no repo: são gerados no CI (`npx cap add …`).
+- Texto novo na interface? Envolva com `t('…')` e adicione a tradução em [`www/js/i18n.js`](www/js/i18n.js). Um teste falha se faltar.
 - Ícone e splash: [`assets/`](assets/) (gerados por `@capacitor/assets` no build).
 
 ### Assinatura do APK

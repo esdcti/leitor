@@ -2,19 +2,35 @@
   "name": "leitor",
   "version": "1.0.0",
   "private": true,
-  "description": "Leitor de livros/capítulos gerados por IA, empacotado como APK Android via Capacitor.",
+  "description": "Leitor: app de leitura assistida por IA (Android, iOS e web), empacotado com Capacitor.",
   "scripts": {
     "build:web": "node scripts/prepare.mjs",
-    "dev": "node scripts/prepare.mjs && npx --yes http-server www -p 8080 -c-1"
+    "dev": "node scripts/prepare.mjs && npx --yes http-server www -p 8080 -c-1",
+    "test": "node --test test/*.test.mjs",
+    "lint": "eslint . && prettier --check \"www/**/*.{js,css,html}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"*.mjs\"",
+    "format": "prettier --write \"www/**/*.{js,css,html}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"*.mjs\""
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "^5.0.1",
+    "@capacitor-community/text-to-speech": "^4.1.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/app": "^6.0.2",
     "@capacitor/core": "^6.2.0",
-    "@capacitor/status-bar": "^6.0.2"
+    "@capacitor/filesystem": "^6.0.4",
+    "@capacitor/ios": "^6.2.4",
+    "@capacitor/share": "^6.0.4",
+    "@capacitor/status-bar": "^6.0.2",
+    "@highlightjs/cdn-assets": "^11.13.0",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^6.2.0"
-  }
+    "@capacitor/cli": "^6.2.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  },
+  "license": "MIT"
 }

@@ -6,9 +6,11 @@ on:
   push:
     paths:
       - 'conteudo/**'
+      - 'docs/MANUAL.md'
   pull_request:
     paths:
       - 'conteudo/**'
+      - 'docs/MANUAL.md'
   workflow_dispatch:
 
 jobs:
@@ -23,3 +25,5 @@ jobs:
         run: node scripts/prepare.mjs
       - name: Testar regras de validação
         run: node --test test/validar.test.mjs
+      - name: Manual em dia com docs/MANUAL.md
+        run: node scripts/gerar-manual.mjs --verificar

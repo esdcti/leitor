@@ -263,6 +263,7 @@ Peça à IA os capítulos novos com o **mesmo `id`** e a numeração seguinte (e
 ## 📖 Usando o app no dia a dia
 
 > 🧭 O app já vem com o livro **"Tour pelos recursos do Leitor"**: abra-o para ver e testar tudo o que está abaixo.
+> 📗 Para a descrição completa de cada tela e opção, veja o **[Manual do app](MANUAL.md)**, que também está dentro do app (ícone **?** na biblioteca).
 
 ### Biblioteca
 - **Busca**, **ordenação** (recentes, título, tema, progresso) e **filtros**: favoritos, em andamento, concluídos, por estante e por tema.

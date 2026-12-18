@@ -20,6 +20,7 @@ Legenda: 🟢 pequeno · 🟡 médio · 🔴 grande
 - [x] Renderizador Markdown próprio (tabelas, código, citações, checklists)
 - [x] Transições e microanimações na interface
 - [x] Guia passo a passo para leigos ([docs/GUIA.md](docs/GUIA.md))
+- [x] **Manual completo do app** ([docs/MANUAL.md](docs/MANUAL.md)), também disponível como livro dentro do app
 
 ### Experiência de leitura
 - [x] **Destaques (marca-texto)** em 4 cores: selecione um trecho e salve; lista de destaques por livro

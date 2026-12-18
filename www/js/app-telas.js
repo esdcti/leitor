@@ -62,7 +62,8 @@
         acoes: `<button class="btn-ic" id="bSync" aria-label="${t('Sincronizar')}">${ic('sync', 'gira')}</button>
                 <button class="btn-ic" id="bImp" aria-label="${t('Adicionar conteúdo')}">${ic('importar')}</button>
                 <a class="btn-ic" href="#/estatisticas" aria-label="${t('Estatísticas')}">${ic('grafico')}</a>
-                <a class="btn-ic" href="#/ajustes" aria-label="${t('Ajustes')}">${ic('ajustes')}</a>`,
+                <a class="btn-ic" href="#/ajustes" aria-label="${t('Ajustes')}">${ic('ajustes')}</a>
+                <button class="btn-ic" id="bManual" aria-label="${t('Manual do app')}">${ic('ajuda')}</button>`,
       })}
       ${
         A.novaVersao
@@ -123,6 +124,7 @@
     `;
 
     $('#bSync').onclick = () => A.sincronizar();
+    $('#bManual').onclick = () => A.abrirManual();
     $('#bImp').onclick = A.abrirImport;
     const bi = $('#bIgnorarVersao');
     if (bi)
@@ -671,7 +673,7 @@
         </div>
       </div>
       <div class="rodape mono dim">leitor v${esc(versao)} · ${NATIVO.plataforma()} · ${t('leitura assistida por IA')}<br>
-        <a href="https://github.com/${A.APP_REPO}" target="_blank" rel="noopener">github.com/${A.APP_REPO}</a></div>
+        <a href="#" id="lManual">${t('Manual do app')}</a> · <a href="https://github.com/${A.APP_REPO}" target="_blank" rel="noopener">github.com/${A.APP_REPO}</a></div>
     `;
 
     const lerFontes = () =>
@@ -694,6 +696,10 @@
       A.cfg.removerApagados = $('#cApagados').checked;
       A.cfg.avisarVersao = $('#cVersao').checked;
       A.salvarCfg();
+    };
+    $('#lManual').onclick = (e) => {
+      e.preventDefault();
+      A.abrirManual();
     };
     $('#bAddFonte').onclick = () => {
       ler();

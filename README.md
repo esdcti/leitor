@@ -10,6 +10,8 @@ estantes e favoritos · estatísticas e sequência de dias 🔥 · diagramas, f�
 backup e progresso sincronizado entre aparelhos · interface em português, inglês e espanhol.
 
 > 👉 **Primeira vez? Leia o [Guia passo a passo](docs/GUIA.md)**: como pedir um livro à IA, subir no GitHub (sem programar) e ler no celular.
+>
+> 📗 **[Manual do app](docs/MANUAL.md)**: todas as funções, tela por tela, no Android, no navegador e no iPhone. Ele também vem dentro do app (ícone **?** na biblioteca).
 
 ## 📱 Instalar
 
@@ -169,6 +171,7 @@ Contribuições também são bem-vindas: veja o [ROADMAP](ROADMAP.md) com as pr�
 - `npm test` roda os testes (`node --test`); `npm run lint` roda ESLint e Prettier; `npm run format` formata o código.
 - O workflow **Build APK / IPA** roda testes e lint antes de compilar; o **Publicar versão web** atualiza o GitHub Pages.
 - Os projetos `android/` e `ios/` **não** ficam no repo: são gerados no CI (`npx cap add …`).
+- O manual tem uma fonte só, [`docs/MANUAL.md`](docs/MANUAL.md). Depois de editá-lo, rode `npm run manual` para regenerar o livro `conteudo/manual-do-leitor.json` (um teste falha se você esquecer).
 - Texto novo na interface? Envolva com `t('…')` e adicione a tradução em [`www/js/i18n.js`](www/js/i18n.js). Um teste falha se faltar.
 - Ícone e splash: [`assets/`](assets/) (gerados por `@capacitor/assets` no build).
 

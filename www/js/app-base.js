@@ -157,6 +157,8 @@
     rolar: '<path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/>',
     olho: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
     x: '<path d="M18 6L6 18M6 6l12 12"/>',
+    ajuda:
+      '<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.3"/><path d="M12 17.6h.01"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
     nuvem: '<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
     alerta:
@@ -211,6 +213,13 @@
   });
 
   A.confirmar = (msg) => window.confirm(msg);
+
+  // Manual do app: livro embutido "manual-do-leitor" (gerado de docs/MANUAL.md); sem ele, abre no GitHub.
+  A.ID_MANUAL = 'manual-do-leitor';
+  A.abrirManual = async () => {
+    if (await DB.get(A.ID_MANUAL)) location.hash = A.hrefLivro(A.ID_MANUAL);
+    else NATIVO.abrirExterno(`https://github.com/${A.APP_REPO}/blob/main/docs/MANUAL.md`);
+  };
 
   // ---------- Componentes ----------
   const cssUrl = (u) => u.replace(/["'()\\\s]/g, (c) => encodeURIComponent(c));

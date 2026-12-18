@@ -214,6 +214,7 @@
     'última sync': ['last sync', 'última sinc.'],
     'Salvar e sincronizar': ['Save and sync', 'Guardar y sincronizar'],
     'Baixar tudo de novo': ['Download everything again', 'Descargar todo de nuevo'],
+    'Manual do app': ['App manual', 'Manual de la app'],
     'Importe um arquivo .json do celular ou cole o JSON que a IA gerou.': [
       'Import a .json file from your phone or paste the JSON the AI generated.',
       'Importa un archivo .json del móvil o pega el JSON que generó la IA.',
